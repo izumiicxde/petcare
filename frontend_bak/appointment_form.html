@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Book Appointment | PetCare</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <img
+          src="https://png.pngtree.com/png-vector/20230124/ourmid/pngtree-pet-care-logo-png-image_6571337.png"
+          alt="PetCare Logo"
+        />
+        <h1>PetCare</h1>
+      </div>
+      <nav class="navbar" id="navbar"></nav>
+    </header>
+
+    <!-- Appointment Form Section -->
+    <section class="appointment-section">
+      <div class="appointment-container">
+        <h2 id="formTitle">Book a New Appointment</h2>
+
+        <form id="apptForm" class="appointment-form">
+          <label for="pet_name">Pet Name</label>
+          <input type="text" name="pet_name" id="pet_name" required />
+
+          <label for="pet_type">Pet Type</label>
+          <select name="pet_type" id="pet_type" required>
+            <option value="">Select Type</option>
+            <option>Dog</option>
+            <option>Cat</option>
+            <option>Bird</option>
+            <option>Monkey</option>
+            <option>Fish</option>
+            <option>Other</option>
+          </select>
+
+          <label for="pet_age">Pet Age (in years)</label>
+          <input type="number" name="pet_age" id="pet_age" min="0" max="50" />
+
+          <label for="appointment_date">Appointment Date</label>
+          <input
+            type="date"
+            name="appointment_date"
+            id="appointment_date"
+            required
+          />
+
+          <label for="appointment_time">Appointment Time</label>
+          <input
+            type="time"
+            name="appointment_time"
+            id="appointment_time"
+            required
+            value="11:30"
+          />
+
+          <label for="reason">Reason</label>
+          <input
+            type="text"
+            name="reason"
+            id="reason"
+            placeholder="e.g. Vaccination, Checkup"
+          />
+
+          <button type="submit" class="btn" id="submitBtn">
+            Book Appointment
+          </button>
+        </form>
+
+        <p id="result" class="form-result"></p>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>© 2025 PetCare Appointment System | All Rights Reserved</p>
+    </footer>
+
+    <!-- Script -->
+    <script>
+      const API = "http://localhost/petcare/backend/routes/appointment.php";
+      const ownerId = localStorage.getItem("owner_id");
+
+      if (!ownerId) {
+        alert("Please login to book or edit an appointment.");
+        window.location.href = "login.html";
+      }
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const editId = urlParams.get("edit");
+      const form = document.getElementById("apptForm");
+      const formTitle = document.getElementById("formTitle");
+      const submitBtn = document.getElementById("submitBtn");
+      const result = document.getElementById("result");
+
+      // Block past dates
+      const today = new Date().toISOString().split("T")[0];
+      document.getElementById("appointment_date").setAttribute("min", today);
+
+      // Load data if editing
+      if (editId) {
+        formTitle.textContent = "Edit Appointment";
+        submitBtn.textContent = "Update Appointment";
+
+        fetch(`${API}?id=${editId}`)
+          .then((res) => res.json())
+          .then((data) => {
+            if (!data || data.length === 0) {
+              alert("Appointment not found.");
+              window.location.href = "appointment_list.html";
+              return;
+            }
+
+            const appt = data[0];
+            form.elements["pet_name"].value = appt.pet_name;
+            form.elements["pet_type"].value = appt.pet_type;
+            form.elements["pet_age"].value = appt.pet_age || "";
+            form.elements["appointment_date"].value = appt.appointment_date;
+            form.elements["appointment_time"].value = appt.appointment_time;
+            form.elements["reason"].value = appt.reason || "";
+          })
+          .catch((err) => {
+            console.error(err);
+            alert("Failed to load appointment data.");
+          });
+      }
+
+      // Handle form submission
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const fd = new FormData(form);
+        const data = Object.fromEntries(fd.entries());
+        data.owner_id = parseInt(ownerId);
+
+        try {
+          let method = "POST";
+          if (editId) {
+            data.id = parseInt(editId);
+            method = "PATCH";
+          }
+
+          const res = await fetch(API, {
+            method,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data),
+          });
+
+          const json = await res.json();
+          result.style.color = json.status === "success" ? "green" : "red";
+          result.innerText = json.message;
+
+          if (json.status === "success") {
+            setTimeout(
+              () => (window.location.href = "appointment_list.html"),
+              1000
+            );
+          }
+        } catch (err) {
+          console.error(err);
+          result.style.color = "red";
+          result.innerText = "Something went wrong while saving.";
+        }
+      });
+    </script>
+
+    <script src="scripts/navbar.js"></script>
+  </body>
+</html>

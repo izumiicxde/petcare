@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Update Owner | PetCare</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <img
+          src="https://png.pngtree.com/png-vector/20230124/ourmid/pngtree-pet-care-logo-png-image_6571337.png"
+          alt="PetCare Logo"
+        />
+        <h1>PetCare</h1>
+      </div>
+      <nav class="navbar" id="navbar"></nav>
+    </header>
+
+    <!-- Update Owner Section -->
+    <section class="update-owner-section">
+      <div class="update-owner-container">
+        <h2>Update Your Profile</h2>
+
+        <form id="updateOwnerForm" class="update-owner-form">
+          <label for="current_email">Current Email</label>
+          <input
+            type="email"
+            name="current_email"
+            id="current_email"
+            placeholder="Enter your current email"
+            required
+          />
+
+          <label for="email_id">New Email</label>
+          <input
+            type="email"
+            name="email_id"
+            id="email_id"
+            placeholder="Enter new email"
+            required
+          />
+
+          <label for="full_name">Full Name</label>
+          <input
+            type="text"
+            name="full_name"
+            id="full_name"
+            placeholder="Enter full name"
+            required
+          />
+
+          <label for="username">Username</label>
+          <input
+            type="text"
+            name="username"
+            id="username"
+            placeholder="Enter username"
+            required
+          />
+
+          <label for="phone_no">Phone Number</label>
+          <input
+            type="text"
+            name="phone_no"
+            id="phone_no"
+            placeholder="Enter phone number"
+          />
+
+          <button type="submit" class="btn">Update Profile</button>
+        </form>
+
+        <p id="result" class="form-result"></p>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>© 2025 PetCare Appointment System | All Rights Reserved</p>
+    </footer>
+
+    <script>
+      const form = document.getElementById("updateOwnerForm");
+      const result = document.getElementById("result");
+      const ownerId = localStorage.getItem("owner_id");
+
+      if (!ownerId) {
+        alert("You must be logged in to update your profile.");
+        window.location.href = "login.html";
+      }
+
+      // Prefetch current owner info
+      async function loadOwnerData() {
+        try {
+          const res = await fetch(
+            `http://localhost/petcare/backend/routes/read_owners.php?id=${ownerId}`
+          );
+          const data = await res.json();
+
+          if (!data || data.length === 0) {
+            result.textContent = "Failed to load profile details.";
+            result.style.color = "red";
+            return;
+          }
+
+          const owner = data[0];
+          document.getElementById("current_email").value = owner.email_id;
+          document.getElementById("email_id").value = owner.email_id;
+          document.getElementById("full_name").value = owner.full_name;
+          document.getElementById("username").value = owner.username;
+          document.getElementById("phone_no").value = owner.phone_no || "";
+        } catch (error) {
+          console.error("Error fetching owner data:", error);
+          result.textContent = "Error loading profile data.";
+          result.style.color = "red";
+        }
+      }
+
+      loadOwnerData();
+
+      // Handle update
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const data = Object.fromEntries(new FormData(form).entries());
+        result.textContent = "Updating...";
+        result.style.color = "#4b3d2b";
+
+        try {
+          const res = await fetch(
+            "http://localhost/petcare/backend/routes/update_owner.php",
+            {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(data),
+            }
+          );
+
+          const json = await res.json();
+          result.textContent = json.message;
+          result.style.color = json.status === "success" ? "green" : "red";
+        } catch (err) {
+          console.error("Error updating owner:", err);
+          result.textContent = "Error updating owner. Please try again.";
+          result.style.color = "red";
+        }
+      });
+    </script>
+
+    <!-- Shared Navbar -->
+    <script src="scripts/navbar.js"></script>
+  </body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Appointments | PetCare</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <img
+          src="https://png.pngtree.com/png-vector/20230124/ourmid/pngtree-pet-care-logo-png-image_6571337.png"
+          alt="PetCare Logo"
+        />
+        <h1>PetCare</h1>
+      </div>
+      <nav class="navbar" id="navbar"></nav>
+    </header>
+
+    <!-- Appointments Section -->
+    <section class="appointments-section">
+      <div class="appointments-container">
+        <h2>My Appointments</h2>
+        <table id="apptTable" class="appointments-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Pet Name</th>
+              <th>Pet Type</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Reason</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>© 2025 PetCare Appointment System | All Rights Reserved</p>
+    </footer>
+
+    <!-- Script -->
+    <script>
+      const API = "http://localhost/petcare/backend/routes/appointment.php";
+      const ownerId = localStorage.getItem("owner_id");
+
+      if (!ownerId) {
+        alert("Please login to view your appointments.");
+        window.location.href = "login.html";
+      }
+
+      async function loadAppointments() {
+        try {
+          const res = await fetch(`${API}?owner_id=${ownerId}`);
+          const data = await res.json();
+          const tbody = document.querySelector("tbody");
+          tbody.innerHTML = "";
+
+          if (!data.length) {
+            tbody.innerHTML = `
+              <tr>
+                <td colspan="7" class="no-data">No appointments found.</td>
+              </tr>`;
+            return;
+          }
+
+          data.forEach((a) => {
+            tbody.innerHTML += `
+              <tr>
+                <td>${a.id}</td>
+                <td>${a.pet_name}</td>
+                <td>${a.pet_type || "—"}</td>
+                <td>${a.appointment_date}</td>
+                <td>${a.appointment_time}</td>
+                <td>${a.reason || "—"}</td>
+                <td class="action-buttons">
+                  <button class="btn-small edit-btn" onclick="editAppt(${
+                    a.id
+                  })">Edit</button>
+                  <button class="btn-small delete-btn" onclick="deleteAppt(${
+                    a.id
+                  })">Delete</button>
+                </td>
+              </tr>`;
+          });
+        } catch (err) {
+          console.error("Error loading appointments:", err);
+        }
+      }
+
+      function editAppt(id) {
+        window.location.href = `appointment_form.html?edit=${id}`;
+      }
+
+      async function deleteAppt(id) {
+        if (!confirm("Delete appointment #" + id + "?")) return;
+        const res = await fetch(API, {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id }),
+        });
+        const json = await res.json();
+        alert(json.message);
+        loadAppointments();
+      }
+
+      loadAppointments();
+    </script>
+
+    <script src="scripts/navbar.js"></script>
+  </body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Owner Registration | PetCare</title>
+    <link rel="stylesheet" href="register.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <img
+          src="https://png.pngtree.com/png-vector/20230124/ourmid/pngtree-pet-care-logo-png-image_6571337.png"
+          alt="PetCare Logo"
+        />
+        <h1>PetCare</h1>
+      </div>
+      <nav class="navbar" id="navbar"></nav>
+    </header>
+
+    <!-- Registration Section -->
+    <section class="auth-section">
+      <div class="register-container">
+        <h2>Owner Registration</h2>
+
+        <form id="registerForm">
+          <input
+            type="text"
+            name="full_name"
+            placeholder="Full Name"
+            required
+          />
+          <input type="text" name="username" placeholder="Username" required />
+          <input type="text" name="phone_no" placeholder="Phone Number" />
+          <input type="email" name="email_id" placeholder="Email" required />
+          <input
+            type="password"
+            name="password"
+            placeholder="Password"
+            required
+          />
+          <button type="submit">Register</button>
+        </form>
+
+        <p id="result"></p>
+
+        <p class="auth-switch">
+          Already have an account? <a href="login.html">Login here</a>.
+        </p>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>© 2025 PetCare Appointment System | All Rights Reserved</p>
+    </footer>
+
+    <!-- Script: Registration Logic -->
+    <script>
+      const form = document.getElementById("registerForm");
+      const result = document.getElementById("result");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        result.textContent = "Processing...";
+        result.style.color = "#4b3d2b";
+
+        const formData = new FormData(form);
+
+        try {
+          const response = await fetch(
+            "http://localhost/petcare/backend/routes/owner.php",
+            {
+              method: "POST",
+              body: formData,
+            }
+          );
+
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+
+          const data = await response.json();
+
+          if (data.status === "success") {
+            localStorage.setItem("owner_id", data.owner_id);
+            result.style.color = "green";
+            result.textContent = `${data.message} (Owner ID: ${data.owner_id})`;
+
+            setTimeout(() => {
+              window.location.href = "index.html";
+            }, 1500);
+          } else {
+            result.style.color = "red";
+            result.textContent = `❌ ${data.message}`;
+          }
+        } catch (error) {
+          console.error("Error:", error);
+          result.style.color = "red";
+          result.textContent =
+            "Something went wrong. Please check console for details.";
+        }
+      });
+    </script>
+
+    <!-- Shared Navbar Script -->
+    <script src="scripts/navbar.js"></script>
+  </body>
+</html>

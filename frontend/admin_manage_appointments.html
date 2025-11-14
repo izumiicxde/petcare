@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Manage Appointments</title>
+    <link rel="stylesheet" href="style.css" />
+
+    <style>
+      /* Admin page styling */
+      .admin-container {
+        width: 90%;
+        max-width: 900px;
+        margin: 40px auto;
+      }
+
+      .appt-card {
+        background: #fffdf7;
+        border: 1px solid #d6c9b1;
+        padding: 20px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+
+      .appt-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+      }
+
+      .appt-card input,
+      .appt-card select {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #bca98b;
+        border-radius: 6px;
+        margin-top: 4px;
+      }
+
+      .update-btn {
+        background: #b67b42;
+        color: white;
+        padding: 10px 16px;
+        border-radius: 8px;
+        border: none;
+        margin-top: 12px;
+        cursor: pointer;
+        font-weight: bold;
+      }
+
+      .update-btn:hover {
+        background: #8a5c28;
+      }
+
+      .admin-title {
+        text-align: center;
+        margin-bottom: 20px;
+        font-size: 1.8rem;
+        color: #4b3d2b;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="admin-container">
+      <h2 class="admin-title">Manage Appointments</h2>
+      <div id="appts"></div>
+    </div>
+
+    <script>
+      async function verifyAdmin() {
+        const res = await fetch(
+          "http://localhost/petcare/backend/routes/owner.php",
+          {
+            method: "GET",
+            credentials: "include",
+          }
+        );
+
+        if (!res.ok) {
+          alert("Unauthorized. Please login.");
+          window.location.href = "login.html";
+          return;
+        }
+
+        const data = await res.json();
+
+        if (!data.owner || data.owner.role !== "admin") {
+          alert("Access denied. Admins only.");
+          window.location.href = "index.html";
+        }
+      }
+      verifyAdmin();
+
+      async function loadAppts() {
+        const res = await fetch(
+          "http://localhost/petcare/backend/routes/readAppointment.php",
+          {
+            credentials: "include",
+          }
+        );
+
+        const data = await res.json();
+        if (data.status !== "success") {
+          document.getElementById("appts").innerText = data.message;
+          return;
+        }
+
+        document.getElementById("appts").innerHTML = data.appointments
+          .map((a) => renderCard(a))
+          .join("");
+      }
+
+      function renderCard(a) {
+        return `
+        <div class="appt-card">
+          <div><strong>${a.owner_name}</strong></div>
+
+          <div class="appt-grid">
+            <div>
+              <label>Date</label>
+              <input type="date" id="date-${a.id}" value="${
+          a.appointment_date
+        }">
+            </div>
+
+            <div>
+              <label>Time</label>
+              <input type="time" id="time-${a.id}" value="${
+          a.appointment_time
+        }">
+            </div>
+
+            <div>
+              <label>Status</label>
+              <select id="status-${a.id}">
+                <option value="pending" ${
+                  a.status === "pending" ? "selected" : ""
+                }>Pending</option>
+                <option value="approved" ${
+                  a.status === "approved" ? "selected" : ""
+                }>Approved</option>
+                <option value="cancelled" ${
+                  a.status === "cancelled" ? "selected" : ""
+                }>Cancelled</option>
+              </select>
+            </div>
+
+            <div>
+              <label>Doctor</label>
+              <input type="text" id="doctor-${a.id}" value="${a.doctor}">
+            </div>
+
+            <div style="grid-column: span 2;">
+              <label>Reason</label>
+              <input type="text" id="reason-${a.id}" value="${a.reason || ""}">
+            </div>
+          </div>
+
+          <button class="update-btn" onclick="update(${a.id})">Update</button>
+        </div>
+        `;
+      }
+
+      async function update(id) {
+        const payload = {
+          id,
+          appointment_date: document.getElementById(`date-${id}`).value,
+          appointment_time: document.getElementById(`time-${id}`).value,
+          status: document.getElementById(`status-${id}`).value,
+          doctor: document.getElementById(`doctor-${id}`).value,
+          reason: document.getElementById(`reason-${id}`).value,
+        };
+
+        const res = await fetch(
+          "http://localhost/petcare/backend/routes/updateAppointment.php",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify(payload),
+          }
+        );
+
+        const json = await res.json();
+        alert(json.message);
+
+        if (json.status !== "success") return;
+
+        // FIX: Apply new values instantly to the UI (no flicker)
+        document.getElementById(`date-${id}`).value = payload.appointment_date;
+        document.getElementById(`time-${id}`).value = payload.appointment_time;
+        document.getElementById(`status-${id}`).value = payload.status;
+        document.getElementById(`doctor-${id}`).value = payload.doctor;
+        document.getElementById(`reason-${id}`).value = payload.reason;
+
+        // FIX: Reload list AFTER ensuring UI updated
+        setTimeout(() => {
+          loadAppts();
+        }, 150); // slight delay avoids browser resetting fields
+      }
+
+      loadAppts();
+    </script>
+  </body>
+</html>

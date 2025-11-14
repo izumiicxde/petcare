@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Admin Dashboard</title>
+  </head>
+  <body>
+    <h2>ADMIN DASHBOARD</h2>
+    <button id="logoutBtn">Logout</button>
+    <nav>
+      <a href="admin_manage_owners.html">Manage Owners</a> |
+      <a href="admin_manage_appointments.html">Manage Appointments</a>
+    </nav>
+
+    <script>
+      document
+        .getElementById("logoutBtn")
+        .addEventListener("click", async () => {
+          await fetch("http://localhost/petcare/backend/routes/logout.php", {
+            credentials: "include",
+          });
+          window.location.href = "login.html";
+        });
+      async function verifyAdmin() {
+        const res = await fetch(
+          "http://localhost/petcare/backend/routes/owner.php",
+          {
+            method: "GET",
+            credentials: "include",
+          }
+        );
+
+        if (!res.ok) {
+          alert("Unauthorized. Please login.");
+          window.location.href = "login.html";
+          return;
+        }
+
+        const data = await res.json();
+
+        if (!data.owner || data.owner.role !== "admin") {
+          alert("Access denied. Admins only.");
+          window.location.href = "index.html";
+        }
+      }
+      verifyAdmin();
+    </script>
+  </body>
+</html>
