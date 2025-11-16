@@ -1,48 +1,179 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
-    <title>Admin Dashboard</title>
-  </head>
-  <body>
-    <h2>ADMIN DASHBOARD</h2>
-    <button id="logoutBtn">Logout</button>
-    <nav>
-      <a href="admin_manage_owners.html">Manage Owners</a> |
-      <a href="admin_manage_appointments.html">Manage Appointments</a>
-    </nav>
+    <meta charset="UTF-8" />
+    <title>Admin Dashboard | PetCare</title>
 
-    <script>
-      document
-        .getElementById("logoutBtn")
-        .addEventListener("click", async () => {
-          await fetch("http://localhost/petcare/backend/routes/logout.php", {
-            credentials: "include",
-          });
-          window.location.href = "login.html";
-        });
-      async function verifyAdmin() {
-        const res = await fetch(
-          "http://localhost/petcare/backend/routes/owner.php",
-          {
-            method: "GET",
-            credentials: "include",
-          }
-        );
+    <!-- Keep external CSS -->
+    <link rel="stylesheet" href="style.css" />
 
-        if (!res.ok) {
-          alert("Unauthorized. Please login.");
-          window.location.href = "login.html";
-          return;
+    <!-- Inline dashboard-specific CSS -->
+    <style>
+      /* ADMIN WRAPPER */
+      .admin-wrapper {
+        padding: 80px 40px;
+        background: #fffdf8;
+        max-width: 1000px;
+        margin: auto;
+        min-height: 80vh;
+      }
+
+      /* HEADER */
+      .admin-header {
+        text-align: center;
+        margin-bottom: 50px;
+      }
+
+      .admin-header h2 {
+        font-size: 2.4rem;
+        color: #4b3d2b;
+      }
+
+      .admin-header p {
+        margin-top: 10px;
+        font-size: 1rem;
+        color: #5c4a33;
+      }
+
+      /* Subtitle */
+      .admin-subtitle {
+        font-size: 1.4rem;
+        margin-bottom: 25px;
+        color: #4b3d2b;
+        font-weight: 600;
+        border-left: 4px solid #b67b42;
+        padding-left: 10px;
+      }
+
+      /* GRID */
+      .admin-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 35px;
+      }
+
+      /* Each item (tile) */
+      .admin-item {
+        text-decoration: none;
+        padding: 25px 20px;
+        border: 1px solid rgba(0, 0, 0, 0.12);
+        border-radius: 16px;
+        background: #fffdf8;
+        transition: background 0.2s, border-color 0.2s;
+        color: #4b3d2b;
+        display: block;
+      }
+
+      .admin-item:hover {
+        background: #f5eadd;
+        border-color: #b67b42;
+      }
+
+      /* Icon */
+      .admin-icon {
+        font-size: 2.2rem;
+        margin-bottom: 10px;
+      }
+
+      /* Title */
+      .admin-item h4 {
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+
+      /* Description */
+      .admin-item p {
+        font-size: 0.95rem;
+        color: #6b5b45;
+      }
+
+      /* Responsive */
+      @media (max-width: 600px) {
+        .admin-header h2 {
+          font-size: 2rem;
         }
 
-        const data = await res.json();
-
-        if (!data.owner || data.owner.role !== "admin") {
-          alert("Access denied. Admins only.");
-          window.location.href = "index.html";
+        .admin-item {
+          padding: 20px;
         }
       }
+    </style>
+  </head>
+
+  <body>
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <img
+          src="https://png.pngtree.com/png-vector/20230124/ourmid/pngtree-pet-care-logo-png-image_6571337.png"
+          alt="PetCare Logo"
+        />
+        <h1>PetCare</h1>
+      </div>
+
+      <nav class="navbar" id="navbar"></nav>
+    </header>
+
+    <!-- DASHBOARD -->
+    <div class="admin-wrapper">
+      <div class="admin-header">
+        <h2>Admin Dashboard</h2>
+        <p>Manage users, appointments, and system activity from one place.</p>
+      </div>
+
+      <h3 class="admin-subtitle">Management</h3>
+
+      <div class="admin-grid">
+        <a href="admin_manage_owners.html" class="admin-item">
+          <div class="admin-icon">👤</div>
+          <h4>Manage Owners</h4>
+          <p>View, edit, and maintain all registered pet owners.</p>
+        </a>
+
+        <a href="admin_manage_appointments.html" class="admin-item">
+          <div class="admin-icon">🐾</div>
+          <h4>Manage Appointments</h4>
+          <p>Monitor, update, and track all pet appointment activity.</p>
+        </a>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>© 2025 PetCare Appointment System | All Rights Reserved</p>
+    </footer>
+
+    <script>
+      async function verifyAdmin() {
+        try {
+          const res = await fetch(
+            "http://localhost/petcare/backend/routes/check_session.php",
+            { credentials: "include" }
+          );
+
+          const data = await res.json();
+
+          if (!data.logged_in) {
+            alert("Unauthorized. Please login.");
+            window.location.href = "login.html";
+            return;
+          }
+
+          if (data.role !== "admin") {
+            alert("Access denied. Admins only.");
+            window.location.href = "index.html";
+            return;
+          }
+        } catch (err) {
+          alert("Session validation failed.");
+          window.location.href = "login.html";
+        }
+      }
+
       verifyAdmin();
     </script>
+
+    <script src="scripts/navbar.js"></script>
   </body>
 </html>

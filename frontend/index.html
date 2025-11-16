@@ -28,7 +28,7 @@
       </div>
       <div class="hero-image">
         <img
-          src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQQ2un3NX4kmkWcpb26USsXfVXV_ye4Ddeuiw&s"
+          src="https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Fwallpapercave.com%2Fwp%2Fwp2447015.jpg&f=1&nofb=1&ipt=a52e326a9b68bee4277c815135c51c823a7c0505d0bc664ce5c7a574053ad178"
           alt="Dog and Cat"
         />
       </div>
@@ -43,12 +43,13 @@
             src="https://static.vecteezy.com/system/resources/previews/070/398/372/non_2x/checkup-veterinary-icon-simple-thin-line-outline-of-petshop-icons-for-ui-and-ux-website-or-mobile-application-on-white-background-vector.jpg"
             alt=""
           />
-          <h3>Book Vet Appointment</h3>
+          <h3>Regular Health Checkup</h3>
           <p>
-            Book your pet’s vet visit with ease. Choose date, time, and doctor.
+            Basic wellness exams to keep your pet healthy and monitored
+            regularly.
           </p>
-          <a href="#" id="bookNowBtn" class="btn-small">Book Now</a>
         </div>
+
         <div class="box">
           <img
             src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRdhzmzuI58lwACxwf7A72B-f9ON_bBaYe6hA&s"
@@ -91,51 +92,36 @@
       <p>© 2025 PetCare Appointment System | All Rights Reserved</p>
     </footer>
 
-    <!-- Booking Redirect Logic -->
-    <!-- register.html (only script shown; keep your existing HTML/CSS) -->
     <script>
-      const form = document.getElementById("registerForm");
-      const result = document.getElementById("result");
-
-      form.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        result.textContent = "Processing...";
-
-        const formData = new FormData(form);
-
+      const bookAppointmentBtn = document.getElementById("bookBtn");
+      const setBtnLink = async () => {
         try {
-          const response = await fetch(
-            "http://localhost/petcare/backend/routes/owner.php",
-            {
-              method: "POST",
-              body: formData,
-              credentials: "include",
-            }
+          const res = await fetch(
+            "http://localhost/petcare/backend/routes/check_session.php",
+            { credentials: "include" }
           );
 
-          const data = await response.json();
+          const data = await res.json();
+          console.log("BEFORE IFELSE");
+          if (data.logged_in === true) {
+            bookAppointmentBtn.addEventListener("click", function (e) {
+              e.preventDefault();
+              console.log("INSIDE IF");
+              window.location.href = "appointment_form.html";
+            });
+          } else
+            bookAppointmentBtn.addEventListener("click", function (e) {
+              e.preventDefault();
+              window.location.href = "login.html";
+            });
 
-          if (data.status === "success") {
-            result.style.color = "green";
-            result.textContent = data.message + ". Logged in as owner.";
-
-            // redirect to owner view
-            setTimeout(() => {
-              window.location.href = "index.html";
-            }, 1000);
-          } else {
-            result.style.color = "red";
-            result.textContent = data.message;
-          }
-        } catch (error) {
-          console.error("Error:", error);
-          result.style.color = "red";
-          result.textContent = "Something went wrong. Check console.";
+          console.log("OUTSIDE IF");
+        } catch (err) {
+          console.error("Session check failed:", err);
         }
-      });
+      };
+      setBtnLink();
     </script>
-
-    <!-- Shared Navbar Script -->
     <script src="scripts/navbar.js"></script>
   </body>
 </html>

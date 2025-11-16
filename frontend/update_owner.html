@@ -5,6 +5,93 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Update Owner | PetCare</title>
     <link rel="stylesheet" href="style.css" />
+    <style>
+      /* UPDATE OWNER SECTION — OPEN, MINIMAL, MATCHING APPOINTMENT FORM */
+      .update-owner-section {
+        padding: 80px 40px;
+        background: #fffdf8;
+        display: flex;
+        justify-content: center;
+      }
+
+      .update-owner-container {
+        width: 100%;
+        max-width: 600px;
+      }
+
+      /* Title */
+      .update-owner-container h2 {
+        text-align: left;
+        font-size: 2rem;
+        margin-bottom: 30px;
+        color: #4b3d2b;
+      }
+
+      /* FORM — OPEN LAYOUT */
+      .update-owner-form {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+      }
+
+      /* LABEL */
+      .update-owner-form label {
+        font-weight: 600;
+        color: #4b3d2b;
+        font-size: 0.95rem;
+      }
+
+      /* INPUTS */
+      .update-owner-form input {
+        width: 100%;
+        padding: 12px 14px;
+        font-size: 1rem;
+        border-radius: 8px;
+        border: 1px solid rgba(0, 0, 0, 0.25);
+        background: #fff;
+        outline: none;
+        transition: border-color 0.15s linear;
+      }
+
+      .update-owner-form input:focus {
+        border-color: #b67b42;
+      }
+
+      /* SUBMIT BUTTON */
+      .update-owner-form .btn {
+        padding: 14px 0;
+        width: 100%;
+        border-radius: 30px;
+        background: #b67b42;
+        color: white;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+
+      .update-owner-form .btn:hover {
+        background: #8a5c28;
+      }
+
+      /* RESULT TEXT */
+      .form-result {
+        margin-top: 10px;
+        text-align: center;
+        font-weight: 500;
+      }
+
+      /* RESPONSIVE */
+      @media (max-width: 600px) {
+        .update-owner-section {
+          padding: 60px 20px;
+        }
+
+        .update-owner-container h2 {
+          font-size: 1.8rem;
+        }
+      }
+    </style>
   </head>
 
   <body>
@@ -25,17 +112,9 @@
       <div class="update-owner-container">
         <h2>Update Your Profile</h2>
 
+        <p id="result" class="form-result"></p>
         <form id="updateOwnerForm" class="update-owner-form">
-          <label for="current_email">Current Email</label>
-          <input
-            type="email"
-            name="current_email"
-            id="current_email"
-            placeholder="Enter your current email"
-            required
-          />
-
-          <label for="email_id">New Email</label>
+          <label for="email_id">Email</label>
           <input
             type="email"
             name="email_id"
@@ -72,8 +151,6 @@
 
           <button type="submit" class="btn">Update Profile</button>
         </form>
-
-        <p id="result" class="form-result"></p>
       </div>
     </section>
 
@@ -85,29 +162,25 @@
     <script>
       const form = document.getElementById("updateOwnerForm");
       const result = document.getElementById("result");
-      const ownerId = localStorage.getItem("owner_id");
 
-      if (!ownerId) {
-        alert("You must be logged in to update your profile.");
-        window.location.href = "login.html";
-      }
-
-      // Prefetch current owner info
+      // 1. Check session & fetch logged-in owner data
       async function loadOwnerData() {
         try {
           const res = await fetch(
-            `http://localhost/petcare/backend/routes/read_owners.php?id=${ownerId}`
+            "http://localhost/petcare/backend/routes/session_user.php",
+            { credentials: "include" }
           );
+
           const data = await res.json();
 
-          if (!data || data.length === 0) {
-            result.textContent = "Failed to load profile details.";
-            result.style.color = "red";
+          if (!data.logged_in) {
+            alert("You must be logged in to update your profile.");
+            window.location.href = "login.html";
             return;
           }
 
-          const owner = data[0];
-          document.getElementById("current_email").value = owner.email_id;
+          const owner = data.owner;
+
           document.getElementById("email_id").value = owner.email_id;
           document.getElementById("full_name").value = owner.full_name;
           document.getElementById("username").value = owner.username;
@@ -121,7 +194,7 @@
 
       loadOwnerData();
 
-      // Handle update
+      // 2. Handle update (session-based)
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
 
@@ -135,13 +208,20 @@
             {
               method: "PATCH",
               headers: { "Content-Type": "application/json" },
+              credentials: "include",
               body: JSON.stringify(data),
             }
           );
 
           const json = await res.json();
-          result.textContent = json.message;
+          result.textContent =
+            json.status === "success"
+              ? "Profile updated successfully."
+              : json.message;
           result.style.color = json.status === "success" ? "green" : "red";
+          json.status === "success"
+            ? alert("Profile updated successfully.")
+            : alert(json.message);
         } catch (err) {
           console.error("Error updating owner:", err);
           result.textContent = "Error updating owner. Please try again.";

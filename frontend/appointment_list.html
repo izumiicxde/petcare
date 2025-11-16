@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Appointments | PetCare</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      /* APPOINTMENTS SECTION */
+      .appointments-section {
+        padding: 80px 40px;
+        background: #fffdf8;
+        min-height: 80vh;
+        display: flex;
+        justify-content: center;
+      }
+
+      .appointments-container {
+        width: 90%;
+        max-width: 1000px;
+      }
+
+      .appointments-container h2 {
+        text-align: center;
+        font-size: 2.2rem;
+        color: #4b3d2b;
+        margin-bottom: 40px;
+      }
+
+      /* TABLE */
+      .appointments-table {
+        width: 100%;
+        border-collapse: collapse;
+        border: 1px solid rgba(0, 0, 0, 0.15);
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+      }
+
+      .appointments-table thead {
+        background: #f5eadd;
+        color: #4b3d2b;
+      }
+
+      .appointments-table th,
+      .appointments-table td {
+        padding: 16px 18px;
+        text-align: left;
+        font-size: 0.95rem;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+      }
+
+      .appointments-table th {
+        font-weight: 600;
+      }
+
+      .appointments-table tbody tr:last-child td {
+        border-bottom: none;
+      }
+
+      /* TABLE ROW HOVER EFFECT */
+      .appointments-table tbody tr:hover {
+        background: #faf4ec;
+        transition: background 0.15s linear;
+      }
+
+      /* EMPTY STATE */
+      .no-data {
+        text-align: center;
+        padding: 25px 0;
+        color: #6b5b45;
+        font-style: italic;
+      }
+
+      /* RESPONSIVE */
+      @media (max-width: 700px) {
+        .appointments-table th,
+        .appointments-table td {
+          padding: 12px 10px;
+          font-size: 0.85rem;
+        }
+
+        .appointments-container h2 {
+          font-size: 1.8rem;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <img
+          src="https://png.pngtree.com/png-vector/20230124/ourmid/pngtree-pet-care-logo-png-image_6571337.png"
+          alt="PetCare Logo"
+        />
+        <h1>PetCare</h1>
+      </div>
+      <nav class="navbar" id="navbar"></nav>
+    </header>
+
+    <!-- Appointments Section -->
+    <section class="appointments-section">
+      <div class="appointments-container">
+        <h2>My Appointments</h2>
+        <table id="apptTable" class="appointments-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Pet Name</th>
+              <th>Pet Type</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Reason</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>© 2025 PetCare Appointment System | All Rights Reserved</p>
+    </footer>
+
+    <!-- Script -->
+    <script>
+      const API = "http://localhost/petcare/backend/routes/appointment.php";
+
+      // Check session and load appointments
+      async function init() {
+        try {
+          // Check if user is logged in
+          const sessionRes = await fetch(
+            "http://localhost/petcare/backend/routes/check_session.php",
+            { credentials: "include" }
+          );
+
+          const sessionData = await sessionRes.json();
+
+          if (!sessionData.logged_in) {
+            alert("Please login to view your appointments.");
+            window.location.href = "login.html";
+            return;
+          }
+
+          // User is logged in → load appointments
+          loadAppointments();
+        } catch (err) {
+          console.error("Session check failed:", err);
+          alert("Could not verify session.");
+        }
+      }
+
+      async function loadAppointments() {
+        try {
+          const res = await fetch(API, {
+            credentials: "include",
+          });
+
+          const data = await res.json();
+          const tbody = document.querySelector("tbody");
+          tbody.innerHTML = "";
+
+          if (!data.length || data.length === 0) {
+            tbody.innerHTML = `
+              <tr>
+                <td colspan="6" class="no-data">No appointments found.</td>
+              </tr>`;
+            return;
+          }
+
+          data.forEach((a) => {
+            tbody.innerHTML += `
+              <tr>
+                <td>${a.id}</td>
+                <td>${a.pet_name}</td>
+                <td>${a.pet_type || "—"}</td>
+                <td>${a.appointment_date}</td>
+                <td>${a.appointment_time}</td>
+                <td>${a.reason || "—"}</td>
+              </tr>`;
+          });
+        } catch (err) {
+          console.error("Error loading appointments:", err);
+        }
+      }
+
+      init();
+    </script>
+
+    <script src="scripts/navbar.js"></script>
+  </body>
+</html>

@@ -1,7 +1,17 @@
 <?php
-// updateAppointment.php
-include_once "../config/db.php";
+// ===== SESSION + CORS =====
+header("Access-Control-Allow-Origin: http://localhost");
+header("Access-Control-Allow-Credentials: true");
+header("Access-Control-Allow-Headers: Content-Type");
+header("Content-Type: application/json");
 
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+require_once __DIR__ . '/../config/db.php';
+
+// ===== METHOD CHECK =====
 $method = $_SERVER['REQUEST_METHOD'];
 if ($method !== 'POST' && $method !== 'PATCH') {
     http_response_code(405);
@@ -9,16 +19,15 @@ if ($method !== 'POST' && $method !== 'PATCH') {
     exit;
 }
 
-// Robust input parsing: JSON body preferred, fallback to $_POST
+// ===== INPUT PARSING =====
 $raw = file_get_contents('php://input');
 $input = json_decode($raw, true);
 if (!is_array($input)) {
     $input = $_POST ?? [];
 }
 
-// Normalize input keys
-$appointment_id = isset($input['id']) ? $input['id'] : (isset($_POST['id']) ? $_POST['id'] : null);
-$appointment_id = $appointment_id !== null ? intval($appointment_id) : null;
+$appointment_id = $input['id'] ?? $_POST['id'] ?? null;
+$appointment_id = $appointment_id ? intval($appointment_id) : null;
 
 if (!$appointment_id) {
     http_response_code(400);
@@ -26,28 +35,32 @@ if (!$appointment_id) {
     exit;
 }
 
-// fetch appointment
+// ===== FETCH APPOINTMENT =====
 $stmt = $conn->prepare("SELECT * FROM appointments WHERE id = ?");
 $stmt->bind_param("i", $appointment_id);
 $stmt->execute();
 $res = $stmt->get_result();
+
 if ($res->num_rows === 0) {
     http_response_code(404);
     echo json_encode(["status" => "error", "message" => "Appointment not found"]);
     exit;
 }
+
 $appt = $res->fetch_assoc();
 
-// Helper: check whether a key exists in the parsed input (even if empty string)
+// ===== UTILS =====
 function has_key($arr, $k) {
     return array_key_exists($k, $arr);
 }
 
-// Allowed statuses
 $allowed_statuses = ['pending', 'approved', 'cancelled'];
 
-// ADMIN: wide updates
+// ===================================================
+// ADMIN MODE (FULL CONTROL)
+// ===================================================
 if (($_SESSION['role'] ?? '') === 'admin') {
+
     $fields = [];
     $params = [];
     $types = '';
@@ -57,27 +70,31 @@ if (($_SESSION['role'] ?? '') === 'admin') {
         $params[] = $input['appointment_date'];
         $types .= 's';
     }
+
     if (has_key($input, 'appointment_time')) {
         $fields[] = "appointment_time = ?";
         $params[] = $input['appointment_time'];
         $types .= 's';
     }
+
     if (has_key($input, 'doctor')) {
         $fields[] = "doctor = ?";
         $params[] = $input['doctor'];
         $types .= 's';
     }
+
     if (has_key($input, 'status')) {
-        $statusVal = $input['status'];
-        if (!in_array($statusVal, $allowed_statuses, true)) {
+        $s = $input['status'];
+        if (!in_array($s, $allowed_statuses, true)) {
             http_response_code(400);
-            echo json_encode(["status" => "error", "message" => "Invalid status value"]);
+            echo json_encode(["status" => "error", "message" => "Invalid status"]);
             exit;
         }
         $fields[] = "status = ?";
-        $params[] = $statusVal;
+        $params[] = $s;
         $types .= 's';
     }
+
     if (has_key($input, 'reason')) {
         $fields[] = "reason = ?";
         $params[] = $input['reason'];
@@ -89,38 +106,34 @@ if (($_SESSION['role'] ?? '') === 'admin') {
         exit;
     }
 
-    // add id param
+    // where id = ?
     $params[] = $appointment_id;
     $types .= 'i';
 
     $sql = "UPDATE appointments SET " . implode(", ", $fields) . " WHERE id = ?";
     $stmt = $conn->prepare($sql);
-    // bind_param requires variables; using splat is fine on modern PHP
-    if ($stmt === false) {
-        http_response_code(500);
-        echo json_encode(["status" => "error", "message" => "Prepare failed: " . $conn->error]);
-        exit;
-    }
 
-    $bindNames = array_merge([$types], $params);
-    // Bind dynamically
+    $bind = array_merge([$types], $params);
     $refs = [];
-    foreach ($bindNames as $i => $value) {
-        $refs[$i] = &$bindNames[$i];
+    foreach ($bind as $i => $val) {
+        $refs[$i] = &$bind[$i];
     }
-    call_user_func_array([$stmt, 'bind_param'], $refs);
+    call_user_func_array([$stmt, "bind_param"], $refs);
 
     if ($stmt->execute()) {
         echo json_encode(["status" => "success", "message" => "Appointment updated"]);
     } else {
-        http_response_code(500);
         echo json_encode(["status" => "error", "message" => "DB error: " . $stmt->error]);
     }
     exit;
 }
 
-// OWNER flow: can only cancel their own appointment or update reason
-if (empty($_SESSION['owner_id']) || intval($_SESSION['owner_id']) !== intval($appt['owner_id'])) {
+// ===================================================
+// OWNER MODE (limited)
+// ===================================================
+
+// SESSION KEY FIX: this was *owner_id* before (wrong)
+if (empty($_SESSION['user_id']) || intval($_SESSION['user_id']) !== intval($appt['owner_id'])) {
     http_response_code(403);
     echo json_encode(["status" => "error", "message" => "Forbidden"]);
     exit;
@@ -132,7 +145,7 @@ $types = '';
 
 if (has_key($input, 'status') && $input['status'] === 'cancelled') {
     $allowed[] = "status = ?";
-    $params[] = 'cancelled';
+    $params[] = "cancelled";
     $types .= 's';
 }
 
@@ -143,31 +156,26 @@ if (has_key($input, 'reason')) {
 }
 
 if (empty($allowed)) {
-    echo json_encode(["status" => "error", "message" => "No permitted fields to update"]);
+    echo json_encode(["status" => "error", "message" => "No permitted fields for owner"]);
     exit;
 }
 
 $params[] = $appointment_id;
 $types .= 'i';
+
 $sql = "UPDATE appointments SET " . implode(", ", $allowed) . " WHERE id = ?";
 $stmt = $conn->prepare($sql);
-if ($stmt === false) {
-    http_response_code(500);
-    echo json_encode(["status" => "error", "message" => "Prepare failed: " . $conn->error]);
-    exit;
-}
 
-$bindNames = array_merge([$types], $params);
+$bind = array_merge([$types], $params);
 $refs = [];
-foreach ($bindNames as $i => $value) {
-    $refs[$i] = &$bindNames[$i];
+foreach ($bind as $i => $val) {
+    $refs[$i] = &$bind[$i];
 }
-call_user_func_array([$stmt, 'bind_param'], $refs);
+call_user_func_array([$stmt, "bind_param"], $refs);
 
 if ($stmt->execute()) {
     echo json_encode(["status" => "success", "message" => "Appointment updated"]);
 } else {
-    http_response_code(500);
     echo json_encode(["status" => "error", "message" => "DB error: " . $stmt->error]);
 }
 ?>

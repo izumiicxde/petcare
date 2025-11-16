@@ -8,33 +8,84 @@
     <div id="ownersWrap"></div>
 
     <script>
+      // ===============================
+      // VERIFY ADMIN ACCESS
+      // ===============================
+      async function verifyAdmin() {
+        try {
+          const res = await fetch(
+            "http://localhost/petcare/backend/routes/check_session.php",
+            { credentials: "include" }
+          );
+
+          const data = await res.json();
+
+          // Not logged in
+          if (!data.logged_in) {
+            alert("Unauthorized. Please login.");
+            window.location.href = "login.html";
+            return;
+          }
+
+          // Logged in but not admin
+          if (data.role !== "admin") {
+            alert("Access denied. Admins only.");
+            window.location.href = "index.html";
+            return;
+          }
+        } catch (err) {
+          alert("Session validation failed.");
+          window.location.href = "login.html";
+        }
+      }
+
+      verifyAdmin();
+
+      // ===============================
+      // LOAD OWNERS
+      // ===============================
       async function loadOwners() {
         const res = await fetch(
           "http://localhost/petcare/backend/routes/read_owners.php",
           { credentials: "include" }
         );
+
         const data = await res.json();
+
         if (data.status !== "success") {
           document.getElementById("ownersWrap").innerText =
-            data.message || "Error";
+            data.message || "Error loading owners";
           return;
         }
+
         const html = data.owners
           .map(
             (o) => `
-    <div style="border:1px solid #ccc;padding:8px;margin:6px;">
-      <strong>${o.full_name}</strong> (${o.email_id}) - role: ${o.role}
-      <button onclick="edit(${o.id})">Edit</button>
-    </div>
-  `
+              <div style="border:1px solid #ccc;padding:8px;margin:6px;">
+                <strong>${o.full_name}</strong> (${o.email_id}) 
+                - role: <strong>${o.role}</strong>
+                <button onclick="edit(${o.id})">Edit Role</button>
+              </div>
+            `
           )
           .join("");
+
         document.getElementById("ownersWrap").innerHTML = html;
       }
 
+      // ===============================
+      // EDIT OWNER ROLE
+      // ===============================
       function edit(id) {
-        const newRole = prompt("Enter role (admin/owner):");
+        const newRole = prompt("Enter new role: admin / owner");
+
         if (!newRole) return;
+
+        if (newRole !== "admin" && newRole !== "owner") {
+          alert("Invalid role");
+          return;
+        }
+
         fetch("http://localhost/petcare/backend/routes/update_owner.php", {
           method: "POST",
           credentials: "include",
@@ -49,29 +100,6 @@
       }
 
       loadOwners();
-      async function verifyAdmin() {
-        const res = await fetch(
-          "http://localhost/petcare/backend/routes/owner.php",
-          {
-            method: "GET",
-            credentials: "include",
-          }
-        );
-
-        if (!res.ok) {
-          alert("Unauthorized. Please login.");
-          window.location.href = "login.html";
-          return;
-        }
-
-        const data = await res.json();
-
-        if (!data.owner || data.owner.role !== "admin") {
-          alert("Access denied. Admins only.");
-          window.location.href = "index.html";
-        }
-      }
-      verifyAdmin();
     </script>
   </body>
 </html>

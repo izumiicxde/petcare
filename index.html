@@ -28,7 +28,7 @@
       </div>
       <div class="hero-image">
         <img
-          src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQQ2un3NX4kmkWcpb26USsXfVXV_ye4Ddeuiw&s"
+          src="https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Fwallpapercave.com%2Fwp%2Fwp2447015.jpg&f=1&nofb=1&ipt=a52e326a9b68bee4277c815135c51c823a7c0505d0bc664ce5c7a574053ad178"
           alt="Dog and Cat"
         />
       </div>
@@ -91,29 +91,8 @@
       <p>© 2025 PetCare Appointment System | All Rights Reserved</p>
     </footer>
 
-    <!-- Booking Redirect Logic -->
-    <script>
-      const ownerId = localStorage.getItem("owner_id");
+    <script></script>
 
-      function handleBooking() {
-        if (ownerId) {
-          window.location.href = "appointment_form.html";
-        } else {
-          // Redirect to register/login if not logged in
-          window.location.href = "register.html";
-        }
-      }
-
-      // Attach booking handlers
-      document
-        .getElementById("bookBtn")
-        .addEventListener("click", handleBooking);
-      document
-        .getElementById("bookNowBtn")
-        .addEventListener("click", handleBooking);
-    </script>
-
-    <!-- Shared Navbar Script -->
     <script src="scripts/navbar.js"></script>
   </body>
 </html>

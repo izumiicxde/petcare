@@ -15,8 +15,10 @@ CREATE TABLE owners (
     phone_no VARCHAR(20),
     email_id VARCHAR(100) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
+    role ENUM('admin', 'owner') NOT NULL DEFAULT 'owner',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-); 
+);
+
 
 -- ========================================
 -- Table: appointments

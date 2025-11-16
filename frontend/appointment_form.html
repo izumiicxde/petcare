@@ -5,6 +5,96 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Book Appointment | PetCare</title>
     <link rel="stylesheet" href="style.css" />
+    <style>
+      /* APPOINTMENT FORM SECTION — OPEN, MINIMAL, NO BOX */
+      .appointment-section {
+        padding: 80px 40px;
+        background: #fffdf8;
+        display: flex;
+        justify-content: center;
+      }
+
+      .appointment-container {
+        width: 100%;
+        max-width: 600px;
+      }
+
+      /* TITLE */
+      .appointment-container h2 {
+        text-align: left;
+        font-size: 2rem;
+        margin-bottom: 30px;
+        color: #4b3d2b;
+      }
+
+      /* FORM — OPEN LAYOUT, NO BOX */
+      .appointment-form {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+      }
+
+      /* LABEL */
+      .appointment-form label {
+        font-weight: 600;
+        color: #4b3d2b;
+        font-size: 0.95rem;
+      }
+
+      /* INPUTS — FLAT, CLEAN */
+      .appointment-form input,
+      .appointment-form select {
+        width: 100%;
+        padding: 12px 14px;
+        font-size: 1rem;
+        border-radius: 8px;
+        background: #fff;
+        border: 1px solid rgba(0, 0, 0, 0.25);
+        outline: none;
+        transition: border-color 0.15s linear;
+      }
+
+      /* FOCUS */
+      .appointment-form input:focus,
+      .appointment-form select:focus {
+        border-color: #b67b42;
+      }
+
+      /* SUBMIT BUTTON */
+      .appointment-form .btn {
+        padding: 14px 0;
+        width: 100%;
+        border-radius: 30px;
+        background: #b67b42;
+        color: #fff;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+
+      .appointment-form .btn:hover {
+        background: #8a5c28;
+      }
+
+      /* RESULT TEXT */
+      .form-result {
+        margin-top: 10px;
+        text-align: left;
+        font-weight: 500;
+      }
+
+      /* RESPONSIVE */
+      @media (max-width: 600px) {
+        .appointment-section {
+          padding: 60px 20px;
+        }
+
+        .appointment-container h2 {
+          font-size: 1.8rem;
+        }
+      }
+    </style>
   </head>
 
   <body>
@@ -60,13 +150,20 @@
             value="11:30"
           />
 
-          <label for="reason">Reason</label>
-          <input
-            type="text"
-            name="reason"
-            id="reason"
-            placeholder="e.g. Vaccination, Checkup"
-          />
+          <label for="reason">Service</label>
+          <select name="reason" id="reason" required>
+            <option value="">Select Service</option>
+            <option>Regular Checkup</option>
+            <option>Vaccination</option>
+            <option>Grooming</option>
+            <option>Deworming</option>
+            <option>Nail Trimming</option>
+            <option>Ear Cleaning</option>
+            <option>Skin / Coat Care</option>
+            <option>Emergency Visit</option>
+            <option>Dental Check</option>
+            <option>Other</option>
+          </select>
 
           <button type="submit" class="btn" id="submitBtn">
             Book Appointment
@@ -94,19 +191,26 @@
 
       // If not logged in -> backend will reject, but we also redirect here
       async function checkSession() {
-        const res = await fetch(
-          "http://localhost/petcare/backend/routes/owner.php",
-          {
-            method: "GET",
-            credentials: "include",
-          }
-        );
+        try {
+          const res = await fetch(
+            "http://localhost/petcare/backend/routes/check_session.php",
+            { credentials: "include" }
+          );
 
-        if (!res.ok) {
-          alert("Please login first.");
+          const data = await res.json();
+
+          if (!data.logged_in) {
+            alert("Please login first.");
+            window.location.href = "login.html";
+          }
+        } catch (err) {
+          console.error("Session check failed:", err);
           window.location.href = "login.html";
         }
       }
+
+      window.addEventListener("DOMContentLoaded", checkSession);
+
       checkSession();
 
       const urlParams = new URLSearchParams(window.location.search);
@@ -186,6 +290,7 @@
           result.textContent = json.message;
 
           if (json.status === "success") {
+            alert("Appointment saved successfully (redirecting).");
             setTimeout(() => {
               window.location.href = "appointment_list.html";
             }, 1000);
