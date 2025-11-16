@@ -1,4 +1,3 @@
-// Dynamically render navbar using PHP session
 async function renderNavbar() {
   const navbar = document.getElementById("navbar");
   if (!navbar) return;
@@ -11,7 +10,20 @@ async function renderNavbar() {
   const data = await res.json();
   console.log(data);
 
-  // Logged-in user
+  // ADMIN
+  if (data.logged_in === true && data.role === "admin") {
+    navbar.innerHTML = `
+      <a href="index.html#home">Home</a>
+      <a href="index.html#about">About</a>
+      <a href="admin_dashboard.html">Admin Dashboard</a>
+      <a href="#" id="logoutBtn">Logout</a>
+    `;
+    return;
+  }
+
+  // ==========================
+  // NORMAL LOGGED-IN USER
+  // ==========================
   if (data.logged_in === true) {
     navbar.innerHTML = `
       <a href="index.html#home">Home</a>
@@ -19,25 +31,21 @@ async function renderNavbar() {
       <a href="appointment_list.html">View My Appointments</a>
       <a href="appointment_form.html">Book Appointment</a>
       <a href="update_owner.html">Profile</a>
-      ${
-        data.role === "admin"
-          ? `<a href="admin_dashboard.html">Admin Dashboard</a>`
-          : ""
-      }
       <a href="#" id="logoutBtn">Logout</a>
     `;
+    return;
   }
 
-  // Not logged-in
-  else {
-    navbar.innerHTML = `
-      <a href="index.html#home">Home</a>
-      <a href="index.html#about">About</a>
-      <a href="register.html">Sign Up</a>
-      <a href="login.html">Login</a>
-      <a href="index.html#contact">Contact</a>
-    `;
-  }
+  // ==========================
+  // NOT LOGGED-IN
+  // ==========================
+  navbar.innerHTML = `
+    <a href="index.html#home">Home</a>
+    <a href="index.html#about">About</a>
+    <a href="register.html">Sign Up</a>
+    <a href="login.html">Login</a>
+    <a href="index.html#contact">Contact</a>
+  `;
 }
 
 // Logout handler (session-based)
@@ -47,7 +55,6 @@ document.addEventListener("click", async (e) => {
       credentials: "include",
     });
 
-    // Redirect after clearing session
     window.location.href = "index.html";
   }
 });

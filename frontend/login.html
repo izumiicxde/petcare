@@ -1,18 +1,127 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
-    <title>Login</title>
-    <link rel="stylesheet" href="register.css" />
+    <meta charset="UTF-8" />
+    <title>Login | PetCare</title>
+    <link rel="stylesheet" href="style.css" />
+
     <style>
+      body {
+        background: #fffdf8;
+        margin: 0;
+        font-family: Arial, sans-serif;
+      }
+
+      /* LOGIN WRAPPER */
+      .login-section {
+        padding: 80px 40px;
+        display: flex;
+        justify-content: center;
+        min-height: 80vh;
+      }
+
+      .login-container {
+        width: 100%;
+        max-width: 420px;
+      }
+
+      .login-container h2 {
+        font-size: 2rem;
+        color: #4b3d2b;
+        margin-bottom: 30px;
+        text-align: left;
+      }
+
+      /* FORM */
+      .login-form {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+      }
+
+      .login-form input {
+        width: 100%;
+        padding: 12px 14px;
+        font-size: 1rem;
+        border-radius: 8px;
+        border: 1px solid rgba(0, 0, 0, 0.25);
+        background: white;
+        outline: none;
+        transition: border-color 0.15s linear;
+      }
+
+      .login-form input:focus {
+        border-color: #b67b42;
+      }
+
+      /* PASSWORD TOGGLE */
+      .password-wrapper {
+        position: relative;
+      }
+
+      .toggle-password {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #b67b42;
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .toggle-password:hover {
+        text-decoration: underline;
+      }
+
+      /* BUTTON */
+      .login-btn {
+        padding: 14px 0;
+        border-radius: 30px;
+        background: #b67b42;
+        color: white;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        width: 100%;
+        transition: background 0.2s;
+      }
+
+      .login-btn:hover {
+        background: #8a5c28;
+      }
+
+      .login-btn.loading {
+        opacity: 0.7;
+        cursor: default;
+      }
+
+      /* INLINE ERROR */
+      .error-box {
+        margin-top: 10px;
+        padding: 12px;
+        border-left: 4px solid #d9534f;
+        background: #ffe5e5;
+        color: #8a2e2e;
+        font-size: 0.9rem;
+        border-radius: 4px;
+        display: none;
+      }
+
+      /* LINKS */
       .extra-links {
         margin-top: 20px;
-        font-size: 14px;
+        font-size: 0.95rem;
+        color: #4b3d2b;
       }
+
       .extra-links a {
-        color: #ff7f50;
+        color: #b67b42;
         text-decoration: none;
         font-weight: 600;
       }
+
       .extra-links a:hover {
         text-decoration: underline;
       }
@@ -20,59 +129,104 @@
   </head>
 
   <body>
-    <div class="register-container">
-      <h2>Login</h2>
-
-      <form id="loginForm">
-        <input name="email_id" type="email" placeholder="Email" required />
-        <input
-          name="password"
-          type="password"
-          placeholder="Password"
-          required
+    <!-- HEADER -->
+    <header class="header">
+      <div class="logo">
+        <img
+          src="https://png.pngtree.com/png-vector/20230124/ourmid/pngtree-pet-care-logo-png-image_6571337.png"
         />
-        <button type="submit">Login</button>
-      </form>
-
-      <div class="extra-links">
-        <p>
-          Don't have an account?
-          <a href="http://localhost/petcare/frontend/register.html">Register</a>
-        </p>
-        <p>
-          <a href="http://localhost/petcare/frontend/index.html">Go to Home</a>
-        </p>
+        <h1>PetCare</h1>
       </div>
-    </div>
+      <nav class="navbar" id="navbar"></nav>
+    </header>
 
-    <!-- SESSION CHECK ON PAGE LOAD -->
+    <!-- MAIN LOGIN SECTION -->
+    <section class="login-section">
+      <div class="login-container">
+        <h2>Login</h2>
+
+        <div id="errorBox" class="error-box"></div>
+
+        <form id="loginForm" class="login-form">
+          <input name="email_id" type="email" placeholder="Email" required />
+
+          <div class="password-wrapper">
+            <input
+              name="password"
+              id="passwordField"
+              type="password"
+              placeholder="Password"
+              required
+            />
+            <span id="togglePassword" class="toggle-password">Show</span>
+          </div>
+
+          <button type="submit" class="login-btn" id="loginBtn">Login</button>
+        </form>
+
+        <div class="extra-links">
+          <p>
+            Don't have an account?
+            <a href="register.html">Register</a>
+          </p>
+          <p>
+            <a href="index.html">Go to Home</a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <p>© 2025 PetCare Appointment System | All Rights Reserved</p>
+    </footer>
+
+    <!-- SESSION REDIRECT -->
     <script>
-      // Redirect only if user manually opens login page and is already logged in
       async function checkSession() {
         try {
           const res = await fetch(
             "http://localhost/petcare/backend/routes/check_session.php",
             { credentials: "include" }
           );
-
           const data = await res.json();
-
           if (data.logged_in === true) {
             window.location.href = "index.html";
           }
-        } catch (err) {
-          console.error("Session check failed:", err);
-        }
+        } catch {}
       }
-
       window.addEventListener("DOMContentLoaded", checkSession);
     </script>
 
+    <!-- PASSWORD TOGGLE -->
+    <script>
+      document
+        .getElementById("togglePassword")
+        .addEventListener("click", () => {
+          const field = document.getElementById("passwordField");
+          const toggle = document.getElementById("togglePassword");
+
+          if (field.type === "password") {
+            field.type = "text";
+            toggle.textContent = "Hide";
+          } else {
+            field.type = "password";
+            toggle.textContent = "Show";
+          }
+        });
+    </script>
+
+    <!-- LOGIN HANDLER -->
     <script>
       const form = document.getElementById("loginForm");
+      const errorBox = document.getElementById("errorBox");
+      const loginBtn = document.getElementById("loginBtn");
 
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
+
+        loginBtn.classList.add("loading");
+        loginBtn.textContent = "Logging in...";
 
         const formData = new FormData(form);
 
@@ -87,27 +241,34 @@
           );
 
           const raw = await res.text();
-          console.log("RAW LOGIN RESPONSE:", raw);
-
           let data;
+
           try {
             data = JSON.parse(raw);
           } catch {
-            alert("Invalid backend response:\n\n" + raw);
+            errorBox.style.display = "block";
+            errorBox.textContent = "Unexpected response from server.";
+            loginBtn.classList.remove("loading");
+            loginBtn.textContent = "Login";
             return;
           }
 
           if (data.status === "success") {
-            alert("Login Successful. Redirecting...");
             window.location.href = "index.html";
           } else {
-            alert("Login Failed: " + data.message);
+            errorBox.style.display = "block";
+            errorBox.textContent = data.message;
           }
         } catch (err) {
-          alert("Fatal Error: " + err);
-          console.error("Login JS Error:", err);
+          errorBox.style.display = "block";
+          errorBox.textContent = "Network error. Please try again.";
         }
+
+        loginBtn.classList.remove("loading");
+        loginBtn.textContent = "Login";
       });
     </script>
+
+    <script src="scripts/navbar.js"></script>
   </body>
 </html>

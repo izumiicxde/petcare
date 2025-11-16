@@ -24,8 +24,11 @@
       <div class="hero-content">
         <h2>When It’s Love,<br />It’s Pet Care.</h2>
         <p>Your one-stop solution for pet care and vet appointments.</p>
+
+        <!-- Book Button (hidden for admin) -->
         <a href="#" id="bookBtn" class="btn">Book Appointment</a>
       </div>
+
       <div class="hero-image">
         <img
           src="https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Fwallpapercave.com%2Fwp%2Fwp2447015.jpg&f=1&nofb=1&ipt=a52e326a9b68bee4277c815135c51c823a7c0505d0bc664ce5c7a574053ad178"
@@ -58,6 +61,7 @@
           <h3>Grooming & Wellness</h3>
           <p>Keep your furry friend clean, healthy, and happy.</p>
         </div>
+
         <div class="box">
           <img
             src="https://img.freepik.com/premium-vector/animal-vaccination-icon-pet-vaccine-dog-with-syringe_946691-2374.jpg?w=360"
@@ -92,36 +96,46 @@
       <p>© 2025 PetCare Appointment System | All Rights Reserved</p>
     </footer>
 
+    <!-- Script: Book Button Logic -->
     <script>
-      const bookAppointmentBtn = document.getElementById("bookBtn");
-      const setBtnLink = async () => {
+      const bookBtn = document.getElementById("bookBtn");
+
+      async function setBtnLink() {
         try {
           const res = await fetch(
             "http://localhost/petcare/backend/routes/check_session.php",
             { credentials: "include" }
           );
-
           const data = await res.json();
-          console.log("BEFORE IFELSE");
+
+          // ADMIN → Hide Book Button
+          if (data.logged_in === true && data.role === "admin") {
+            bookBtn.style.display = "none";
+            return;
+          }
+
+          // LOGGED-IN NORMAL USER → Redirect to booking page
           if (data.logged_in === true) {
-            bookAppointmentBtn.addEventListener("click", function (e) {
+            bookBtn.addEventListener("click", (e) => {
               e.preventDefault();
-              console.log("INSIDE IF");
               window.location.href = "appointment_form.html";
             });
-          } else
-            bookAppointmentBtn.addEventListener("click", function (e) {
-              e.preventDefault();
-              window.location.href = "login.html";
-            });
+            return;
+          }
 
-          console.log("OUTSIDE IF");
+          // NOT LOGGED IN → Redirect to login
+          bookBtn.addEventListener("click", (e) => {
+            e.preventDefault();
+            window.location.href = "login.html";
+          });
         } catch (err) {
           console.error("Session check failed:", err);
         }
-      };
+      }
+
       setBtnLink();
     </script>
+
     <script src="scripts/navbar.js"></script>
   </body>
 </html>

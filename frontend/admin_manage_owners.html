@@ -1,49 +1,155 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
-    <title>Manage Owners</title>
-  </head>
-  <body>
-    <h2>Manage Owners</h2>
-    <div id="ownersWrap"></div>
+    <meta charset="UTF-8" />
+    <title>Manage Owners | PetCare</title>
+    <link rel="stylesheet" href="style.css" />
 
+    <style>
+      body {
+        background: #fffdf8;
+        font-family: Arial, sans-serif;
+        margin: 0;
+      }
+
+      .admin-container {
+        width: 100%;
+        max-width: 900px;
+        min-height: 60vh;
+        margin: 80px auto;
+        padding: 0 20px;
+      }
+
+      .admin-title {
+        font-size: 2rem;
+        color: #4b3d2b;
+        text-align: center;
+        margin-bottom: 35px;
+      }
+
+      /* OWNER LIST CARD */
+      .owner-card {
+        background: #fffefe;
+        border: 1px solid rgba(0, 0, 0, 0.12);
+        border-radius: 14px;
+        padding: 20px 22px;
+        margin-bottom: 18px;
+      }
+
+      .owner-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .owner-name {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #4b3d2b;
+      }
+
+      .owner-email {
+        font-size: 0.95rem;
+        color: #6a5a45;
+      }
+
+      .role-badge {
+        padding: 4px 12px;
+        border-radius: 20px;
+        color: white;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+      }
+
+      .role-owner {
+        background: #b67b42;
+      }
+      .role-admin {
+        background: #4b3d2b;
+      }
+
+      .owner-actions {
+        margin-top: 16px;
+        display: flex;
+        gap: 12px;
+      }
+
+      .action-btn {
+        padding: 8px 16px;
+        font-size: 0.85rem;
+        border-radius: 20px;
+        border: none;
+        cursor: pointer;
+        font-weight: 600;
+        transition: background 0.2s;
+        width: auto;
+      }
+
+      .edit-btn {
+        background: #b67b42;
+        color: white;
+      }
+      .edit-btn:hover {
+        background: #8a5c28;
+      }
+
+      .delete-btn {
+        background: #d9534f;
+        color: white;
+      }
+      .delete-btn:hover {
+        background: #b52f2b;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- HEADER -->
+    <header class="header">
+      <div class="logo">
+        <img
+          src="https://png.pngtree.com/png-vector/20230124/ourmid/pngtree-pet-care-logo-png-image_6571337.png"
+        />
+        <h1>PetCare</h1>
+      </div>
+      <nav class="navbar" id="navbar"></nav>
+    </header>
+
+    <!-- MAIN -->
+    <div class="admin-container">
+      <h2 class="admin-title">Manage Owners</h2>
+      <div id="ownersWrap"></div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <p>© 2025 PetCare Appointment System | All Rights Reserved</p>
+    </footer>
+
+    <!-- LOGIC -->
     <script>
-      // ===============================
-      // VERIFY ADMIN ACCESS
-      // ===============================
       async function verifyAdmin() {
         try {
           const res = await fetch(
             "http://localhost/petcare/backend/routes/check_session.php",
-            { credentials: "include" }
+            {
+              credentials: "include",
+            }
           );
 
           const data = await res.json();
 
-          // Not logged in
-          if (!data.logged_in) {
-            alert("Unauthorized. Please login.");
-            window.location.href = "login.html";
-            return;
-          }
-
-          // Logged in but not admin
-          if (data.role !== "admin") {
-            alert("Access denied. Admins only.");
-            window.location.href = "index.html";
-            return;
-          }
-        } catch (err) {
-          alert("Session validation failed.");
-          window.location.href = "login.html";
+          if (!data.logged_in) return (location.href = "login.html");
+          if (data.role !== "admin") return (location.href = "index.html");
+        } catch {
+          location.href = "login.html";
         }
       }
 
       verifyAdmin();
 
-      // ===============================
       // LOAD OWNERS
-      // ===============================
       async function loadOwners() {
         const res = await fetch(
           "http://localhost/petcare/backend/routes/read_owners.php",
@@ -53,31 +159,42 @@
         const data = await res.json();
 
         if (data.status !== "success") {
-          document.getElementById("ownersWrap").innerText =
-            data.message || "Error loading owners";
+          ownersWrap.innerHTML = "<p>Error loading owners.</p>";
           return;
         }
 
-        const html = data.owners
-          .map(
-            (o) => `
-              <div style="border:1px solid #ccc;padding:8px;margin:6px;">
-                <strong>${o.full_name}</strong> (${o.email_id}) 
-                - role: <strong>${o.role}</strong>
-                <button onclick="edit(${o.id})">Edit Role</button>
-              </div>
-            `
-          )
-          .join("");
-
-        document.getElementById("ownersWrap").innerHTML = html;
+        ownersWrap.innerHTML = data.owners.map((o) => renderOwner(o)).join("");
       }
 
-      // ===============================
-      // EDIT OWNER ROLE
-      // ===============================
-      function edit(id) {
-        const newRole = prompt("Enter new role: admin / owner");
+      function renderOwner(o) {
+        const badgeClass = o.role === "admin" ? "role-admin" : "role-owner";
+
+        return `
+        <div class="owner-card">
+          <div class="owner-top">
+            <div>
+              <div class="owner-name">${o.full_name}</div>
+              <div class="owner-email">${o.email_id}</div>
+            </div>
+            <div class="role-badge ${badgeClass}">${o.role}</div>
+          </div>
+
+          <div class="owner-actions">
+            <button class="action-btn edit-btn" onclick="editRole(${o.id}, '${o.role}')">
+              Edit Role
+            </button>
+
+            <button class="action-btn delete-btn" onclick="deleteOwner(${o.id})">
+              Delete
+            </button>
+          </div>
+        </div>
+      `;
+      }
+
+      // EDIT ROLE (non-popup UI)
+      function editRole(id, currentRole) {
+        const newRole = prompt("Enter new role: admin / owner", currentRole);
 
         if (!newRole) return;
 
@@ -94,12 +211,31 @@
         })
           .then((r) => r.json())
           .then((j) => {
-            alert(j.message || JSON.stringify(j));
+            alert(j.message);
+            loadOwners();
+          });
+      }
+
+      // DELETE OWNER
+      function deleteOwner(id) {
+        if (!confirm("Are you sure you want to delete this owner?")) return;
+
+        fetch("http://localhost/petcare/backend/routes/delete_owner.php", {
+          method: "DELETE",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id }),
+        })
+          .then((r) => r.json())
+          .then((j) => {
+            alert(j.message);
             loadOwners();
           });
       }
 
       loadOwners();
     </script>
+
+    <script src="scripts/navbar.js"></script>
   </body>
 </html>

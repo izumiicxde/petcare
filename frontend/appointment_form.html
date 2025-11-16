@@ -4,12 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Book Appointment | PetCare</title>
+
     <link rel="stylesheet" href="style.css" />
+
     <style>
-      /* APPOINTMENT FORM SECTION — OPEN, MINIMAL, NO BOX */
+      body {
+        background: #fffdf8;
+        margin: 0;
+        font-family: Arial, sans-serif;
+      }
+
       .appointment-section {
         padding: 80px 40px;
-        background: #fffdf8;
         display: flex;
         justify-content: center;
       }
@@ -19,107 +25,135 @@
         max-width: 600px;
       }
 
-      /* TITLE */
-      .appointment-container h2 {
-        text-align: left;
+      h2 {
         font-size: 2rem;
-        margin-bottom: 30px;
         color: #4b3d2b;
+        margin-bottom: 30px;
       }
 
-      /* FORM — OPEN LAYOUT, NO BOX */
       .appointment-form {
         display: flex;
         flex-direction: column;
         gap: 22px;
       }
 
-      /* LABEL */
-      .appointment-form label {
+      label {
         font-weight: 600;
         color: #4b3d2b;
-        font-size: 0.95rem;
       }
 
-      /* INPUTS — FLAT, CLEAN */
-      .appointment-form input,
-      .appointment-form select {
+      input,
+      select {
         width: 100%;
         padding: 12px 14px;
-        font-size: 1rem;
         border-radius: 8px;
-        background: #fff;
         border: 1px solid rgba(0, 0, 0, 0.25);
-        outline: none;
-        transition: border-color 0.15s linear;
+        background: white;
+        font-size: 1rem;
       }
 
-      /* FOCUS */
-      .appointment-form input:focus,
-      .appointment-form select:focus {
+      input:focus,
+      select:focus {
         border-color: #b67b42;
       }
 
-      /* SUBMIT BUTTON */
-      .appointment-form .btn {
+      .btn {
         padding: 14px 0;
-        width: 100%;
         border-radius: 30px;
         background: #b67b42;
         color: #fff;
         font-weight: 600;
         border: none;
         cursor: pointer;
-        transition: background 0.2s;
+        transition: background 0.2s, opacity 0.2s;
       }
 
-      .appointment-form .btn:hover {
+      .btn:hover {
         background: #8a5c28;
       }
 
-      /* RESULT TEXT */
-      .form-result {
-        margin-top: 10px;
-        text-align: left;
-        font-weight: 500;
+      .loading-btn {
+        opacity: 0.65;
+        cursor: default;
       }
 
-      /* RESPONSIVE */
-      @media (max-width: 600px) {
-        .appointment-section {
-          padding: 60px 20px;
-        }
+      /* INLINE LOGIN-STYLE TOAST (SUCCESS) */
+      /* SUCCESS TOAST */
+      #successBox {
+        display: none; /* IMPORTANT FIX */
+        margin-bottom: 20px;
+        padding: 12px;
+        background: #dff5e2;
+        border-left: 4px solid #2f7b35;
+        color: #2f7b35;
+        font-weight: 600;
+        border-radius: 4px;
+        font-size: 0.95rem;
 
-        .appointment-container h2 {
-          font-size: 1.8rem;
-        }
+        flex-wrap: nowrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+      }
+
+      /* ERROR TOAST */
+      #errorBox {
+        display: none; /* IMPORTANT FIX */
+        margin-bottom: 20px;
+        padding: 12px;
+        background: #ffe5e5;
+        border-left: 4px solid #d9534f;
+        color: #8a2e2e;
+        font-weight: 600;
+        border-radius: 4px;
+        font-size: 0.95rem;
+      }
+
+      /* BUTTON INSIDE SUCCESS TOAST */
+      .success-btn {
+        padding: 8px 14px;
+        background: #4b3d2b;
+        color: white;
+        font-weight: 600;
+        font-size: 0.85rem;
+        border-radius: 20px;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+
+      .success-btn:hover {
+        background: #3a2f23;
       }
     </style>
   </head>
 
   <body>
-    <!-- Header -->
+    <!-- HEADER -->
     <header class="header">
       <div class="logo">
         <img
           src="https://png.pngtree.com/png-vector/20230124/ourmid/pngtree-pet-care-logo-png-image_6571337.png"
-          alt="PetCare Logo"
         />
         <h1>PetCare</h1>
       </div>
       <nav class="navbar" id="navbar"></nav>
     </header>
 
-    <!-- Appointment Form Section -->
+    <!-- MAIN -->
     <section class="appointment-section">
       <div class="appointment-container">
         <h2 id="formTitle">Book a New Appointment</h2>
 
-        <form id="apptForm" class="appointment-form">
-          <label for="pet_name">Pet Name</label>
-          <input type="text" name="pet_name" id="pet_name" required />
+        <!-- INLINE TOASTS (JUST LIKE LOGIN) -->
+        <div id="errorBox"></div>
 
-          <label for="pet_type">Pet Type</label>
+        <div id="successBox"></div>
+
+        <form id="apptForm" class="appointment-form">
+          <label>Pet Name</label>
+          <input type="text" id="pet_name" name="pet_name" required />
+
+          <label>Pet Type</label>
           <select name="pet_type" id="pet_type" required>
             <option value="">Select Type</option>
             <option>Dog</option>
@@ -130,10 +164,10 @@
             <option>Other</option>
           </select>
 
-          <label for="pet_age">Pet Age (in years)</label>
+          <label>Pet Age (years)</label>
           <input type="number" name="pet_age" id="pet_age" min="0" max="50" />
 
-          <label for="appointment_date">Appointment Date</label>
+          <label>Appointment Date</label>
           <input
             type="date"
             name="appointment_date"
@@ -141,7 +175,7 @@
             required
           />
 
-          <label for="appointment_time">Appointment Time</label>
+          <label>Appointment Time</label>
           <input
             type="time"
             name="appointment_time"
@@ -150,7 +184,7 @@
             value="11:30"
           />
 
-          <label for="reason">Service</label>
+          <label>Service</label>
           <select name="reason" id="reason" required>
             <option value="">Select Service</option>
             <option>Regular Checkup</option>
@@ -169,19 +203,15 @@
             Book Appointment
           </button>
         </form>
-
-        <p id="result" class="form-result"></p>
       </div>
     </section>
 
-    <!-- Footer -->
+    <!-- FOOTER -->
     <footer class="footer">
       <p>© 2025 PetCare Appointment System | All Rights Reserved</p>
     </footer>
 
-    <!-- Script -->
     <script>
-      // Backend endpoints
       const API_CREATE =
         "http://localhost/petcare/backend/routes/createAppointment.php";
       const API_UPDATE =
@@ -189,117 +219,111 @@
       const API_READ =
         "http://localhost/petcare/backend/routes/readAppointment.php";
 
-      // If not logged in -> backend will reject, but we also redirect here
-      async function checkSession() {
-        try {
-          const res = await fetch(
-            "http://localhost/petcare/backend/routes/check_session.php",
-            { credentials: "include" }
-          );
+      const errorBox = document.getElementById("errorBox");
+      const successBox = document.getElementById("successBox");
+      const form = document.getElementById("apptForm");
+      const submitBtn = document.getElementById("submitBtn");
+      const formTitle = document.getElementById("formTitle");
 
-          const data = await res.json();
-
-          if (!data.logged_in) {
-            alert("Please login first.");
-            window.location.href = "login.html";
-          }
-        } catch (err) {
-          console.error("Session check failed:", err);
-          window.location.href = "login.html";
-        }
+      function showError(msg) {
+        errorBox.style.display = "block";
+        errorBox.textContent = msg;
+        successBox.style.display = "none";
+        successBox.innerHTML = "";
       }
 
-      window.addEventListener("DOMContentLoaded", checkSession);
+      function showSuccess(msg) {
+        successBox.style.display = "flex";
+        successBox.innerHTML = `
+        <span>${msg}</span>
+        <a href="http://localhost/petcare/frontend/appointment_list.html" class="success-btn">Go to My Appointments</a>
+      `;
+        successBox.style.display = "flex"; // show ONLY when content is ready
+        errorBox.style.display = "none";
+        errorBox.textContent = "";
+      }
+
+      async function checkSession() {
+        const res = await fetch(
+          "http://localhost/petcare/backend/routes/check_session.php",
+          {
+            credentials: "include",
+          }
+        );
+        const data = await res.json();
+        if (!data.logged_in) window.location.href = "login.html";
+      }
 
       checkSession();
 
-      const urlParams = new URLSearchParams(window.location.search);
-      const editId = urlParams.get("edit");
-      const form = document.getElementById("apptForm");
-      const formTitle = document.getElementById("formTitle");
-      const submitBtn = document.getElementById("submitBtn");
-      const result = document.getElementById("result");
+      const editId = new URLSearchParams(window.location.search).get("edit");
 
-      // Block past dates
-      const today = new Date().toISOString().split("T")[0];
-      document.getElementById("appointment_date").setAttribute("min", today);
+      // date restriction
+      document.getElementById("appointment_date").min = new Date()
+        .toISOString()
+        .split("T")[0];
 
-      // Load appointment data if editing
+      // LOAD APPOINTMENT IF EDITING
       if (editId) {
         formTitle.textContent = "Edit Appointment";
         submitBtn.textContent = "Update Appointment";
 
         fetch(`${API_READ}?id=${editId}`, { credentials: "include" })
-          .then((res) => res.json())
-          .then((data) => {
-            if (
-              !data ||
-              data.status !== "success" ||
-              data.appointments.length === 0
-            ) {
-              alert("Appointment not found.");
-              window.location.href = "appointment_list.html";
-              return;
-            }
+          .then((r) => r.json())
+          .then((j) => {
+            if (j.status !== "success")
+              return showError("Appointment not found.");
 
-            const appt = data.appointments[0];
-            form.pet_name.value = appt.pet_name;
-            form.pet_type.value = appt.pet_type;
-            form.pet_age.value = appt.pet_age || "";
-            form.appointment_date.value = appt.appointment_date;
-            form.appointment_time.value = appt.appointment_time;
-            form.reason.value = appt.reason || "";
-          })
-          .catch((err) => {
-            console.error(err);
-            alert("Failed to load appointment.");
+            const a = j.appointments[0];
+            form.pet_name.value = a.pet_name;
+            form.pet_type.value = a.pet_type;
+            form.pet_age.value = a.pet_age || "";
+            form.appointment_date.value = a.appointment_date;
+            form.appointment_time.value = a.appointment_time;
+            form.reason.value = a.reason || "";
           });
       }
 
-      // Form submission
+      // SUBMIT HANDLER
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
 
-        const fd = new FormData(form);
-        const data = Object.fromEntries(fd.entries());
+        errorBox.style.display = "none";
+        successBox.style.display = "none";
+        successBox.innerHTML = "";
 
-        let endpoint;
-        let method;
+        submitBtn.disabled = true;
+        submitBtn.classList.add("loading-btn");
+        submitBtn.textContent = editId ? "Updating..." : "Booking...";
 
-        if (editId) {
-          // UPDATE
-          data.id = parseInt(editId);
-          endpoint = API_UPDATE;
-          method = "POST";
-        } else {
-          // CREATE
-          endpoint = API_CREATE;
-          method = "POST";
-        }
+        const payload = Object.fromEntries(new FormData(form));
+
+        if (editId) payload.id = parseInt(editId);
 
         try {
-          const res = await fetch(endpoint, {
-            method,
+          const res = await fetch(editId ? API_UPDATE : API_CREATE, {
+            method: "POST",
             credentials: "include",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(data),
+            body: JSON.stringify(payload),
           });
 
           const json = await res.json();
-          result.style.color = json.status === "success" ? "green" : "red";
-          result.textContent = json.message;
 
           if (json.status === "success") {
-            alert("Appointment saved successfully (redirecting).");
-            setTimeout(() => {
-              window.location.href = "appointment_list.html";
-            }, 1000);
+            showSuccess("Appointment booked successfully!");
+          } else {
+            showError("Failed to book appointment.");
           }
-        } catch (err) {
-          console.error(err);
-          result.style.color = "red";
-          result.textContent = "Something went wrong.";
+        } catch {
+          showError("Something went wrong.");
         }
+
+        submitBtn.disabled = false;
+        submitBtn.classList.remove("loading-btn");
+        submitBtn.textContent = editId
+          ? "Update Appointment"
+          : "Book Appointment";
       });
     </script>
 

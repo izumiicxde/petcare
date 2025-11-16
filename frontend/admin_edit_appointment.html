@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Edit Appointment | PetCare</title>
+
+    <link rel="stylesheet" href="style.css" />
+
+    <style>
+      .edit-section {
+        padding: 80px 40px;
+        background: #fffdf8;
+        display: flex;
+        justify-content: center;
+      }
+
+      .edit-container {
+        width: 100%;
+        max-width: 620px;
+      }
+
+      h2 {
+        font-size: 2rem;
+        color: #4b3d2b;
+        margin-bottom: 25px;
+      }
+
+      /* INLINE TOASTS */
+      #errorBox,
+      #successBox {
+        display: none;
+        visibility: hidden;
+        margin-bottom: 20px;
+        padding: 12px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        border-radius: 4px;
+      }
+
+      #errorBox {
+        background: #ffe5e5;
+        border-left: 4px solid #d9534f;
+        color: #8a2e2e;
+      }
+
+      #successBox {
+        background: #dff5e2;
+        border-left: 4px solid #2f7b35;
+        color: #2f7b35;
+
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .success-btn {
+        padding: 8px 14px;
+        background: #4b3d2b;
+        color: white;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        text-decoration: none;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .success-btn:hover {
+        background: #3a2f23;
+      }
+
+      /* INFO BLOCK */
+      .info-box {
+        margin-bottom: 25px;
+        padding: 15px 10px;
+        border-left: 4px solid #b67b42;
+      }
+
+      .info-line {
+        font-size: 1rem;
+        color: #4b3d2b;
+        margin: 6px 0;
+        font-weight: 500;
+      }
+
+      .info-line span {
+        color: #6b5b45;
+        font-weight: 400;
+      }
+
+      /* FORM */
+      .edit-form {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .edit-form label {
+        font-weight: 600;
+        color: #4b3d2b;
+        font-size: 0.95rem;
+      }
+
+      .edit-form input,
+      .edit-form select {
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: 8px;
+        border: 1px solid rgba(0, 0, 0, 0.25);
+        background: #fff;
+      }
+
+      .edit-form input:focus,
+      .edit-form select:focus {
+        border-color: #b67b42;
+      }
+
+      .btn-row {
+        display: flex;
+        gap: 12px;
+        margin-top: 10px;
+      }
+
+      .btn-main {
+        padding: 12px 18px;
+        border-radius: 25px;
+        border: none;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .save-btn {
+        background: #b67b42;
+        color: white;
+      }
+      .save-btn:hover {
+        background: #8a5c28;
+      }
+
+      .cancel-btn {
+        background: #d9534f;
+        color: white;
+      }
+      .cancel-btn:hover {
+        background: #b52f2b;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- HEADER -->
+    <header class="header">
+      <div class="logo">
+        <img
+          src="https://png.pngtree.com/png-vector/20230124/ourmid/pngtree-pet-care-logo-png-image_6571337.png"
+        />
+        <h1>PetCare</h1>
+      </div>
+      <nav class="navbar" id="navbar"></nav>
+    </header>
+
+    <!-- MAIN -->
+    <section class="edit-section">
+      <div class="edit-container">
+        <h2>Edit Appointment</h2>
+
+        <!-- INLINE TOASTS -->
+        <div id="errorBox"></div>
+        <div id="successBox"></div>
+
+        <!-- READ-ONLY INFO -->
+        <div id="infoBox" class="info-box">
+          <div class="info-line">
+            <strong>Owner:</strong> <span id="infoOwner"></span>
+          </div>
+          <div class="info-line">
+            <strong>Pet:</strong> <span id="infoPet"></span>
+          </div>
+          <div class="info-line">
+            <strong>Type:</strong> <span id="infoType"></span>
+          </div>
+          <div class="info-line">
+            <strong>Age:</strong> <span id="infoAge"></span>
+          </div>
+        </div>
+
+        <!-- EDIT FORM -->
+        <form id="editForm" class="edit-form">
+          <label>Date</label>
+          <input type="date" id="appointment_date" required />
+
+          <label>Time</label>
+          <input type="time" id="appointment_time" required />
+
+          <label>Status</label>
+          <select id="status">
+            <option value="pending">Pending</option>
+            <option value="approved">Approved</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+
+          <label>Doctor</label>
+          <input type="text" id="doctor" placeholder="Doctor name" />
+
+          <label>Service</label>
+          <select id="reason" required>
+            <option value="">Select Service</option>
+            <option>Regular Checkup</option>
+            <option>Vaccination</option>
+            <option>Grooming</option>
+            <option>Deworming</option>
+            <option>Nail Trimming</option>
+            <option>Ear Cleaning</option>
+            <option>Skin / Coat Care</option>
+            <option>Emergency Visit</option>
+            <option>Dental Check</option>
+            <option>Other</option>
+          </select>
+
+          <div class="btn-row">
+            <button type="submit" class="btn-main save-btn">
+              Save Changes
+            </button>
+            <button
+              type="button"
+              class="btn-main cancel-btn"
+              onclick="goBack()"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <p>© 2025 PetCare Appointment System | All Rights Reserved</p>
+    </footer>
+
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      const apptId = params.get("id");
+
+      if (!apptId) {
+        window.location.href = "admin_manage_appointments.html";
+      }
+
+      async function verifyAdmin() {
+        const res = await fetch(
+          "http://localhost/petcare/backend/routes/check_session.php",
+          {
+            credentials: "include",
+          }
+        );
+        const data = await res.json();
+        if (!data.logged_in || data.role !== "admin") {
+          window.location.href = "index.html";
+        }
+      }
+      verifyAdmin();
+
+      const errorBox = document.getElementById("errorBox");
+      const successBox = document.getElementById("successBox");
+
+      function showSuccess(msg) {
+        // prepare the content BEFORE showing box
+        successBox.innerHTML = `
+    <span>${msg}</span>
+    <a href="admin_manage_appointments.html" class="success-btn">Go Back</a>
+  `;
+
+        // now show the box
+        successBox.style.display = "flex";
+        successBox.style.visibility = "visible";
+
+        // hide error
+        errorBox.style.display = "none";
+        errorBox.textContent = "";
+
+        // focus scroll
+        setTimeout(() => {
+          successBox.scrollIntoView({ behavior: "smooth", block: "center" });
+        }, 50);
+      }
+
+      async function loadAppt() {
+        const res = await fetch(
+          `http://localhost/petcare/backend/routes/readAppointment.php?id=${apptId}`,
+          { credentials: "include" }
+        );
+
+        const data = await res.json();
+        if (data.status !== "success" || data.appointments.length === 0) {
+          showError("Appointment not found.");
+          return;
+        }
+
+        const a = data.appointments[0];
+
+        document.getElementById("infoOwner").textContent = a.owner_name;
+        document.getElementById("infoPet").textContent = a.pet_name;
+        document.getElementById("infoType").textContent = a.pet_type || "-";
+        document.getElementById("infoAge").textContent = a.pet_age || "-";
+
+        document.getElementById("appointment_date").value = a.appointment_date;
+        document.getElementById("appointment_time").value = a.appointment_time;
+        document.getElementById("status").value = a.status;
+        document.getElementById("doctor").value = a.doctor || "";
+        const reasonSelect = document.getElementById("reason");
+        reasonSelect.value = a.reason || "";
+
+        if (!reasonSelect.value) {
+          reasonSelect.value = "Other";
+        }
+      }
+
+      loadAppt();
+
+      /* SUBMIT */
+      document
+        .getElementById("editForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const payload = {
+            id: apptId,
+            appointment_date: document.getElementById("appointment_date").value,
+            appointment_time: document.getElementById("appointment_time").value,
+            status: document.getElementById("status").value,
+            doctor: document.getElementById("doctor").value,
+            reason: document.getElementById("reason").value,
+          };
+
+          const res = await fetch(
+            "http://localhost/petcare/backend/routes/updateAppointment.php",
+            {
+              method: "POST",
+              credentials: "include",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload),
+            }
+          );
+
+          const data = await res.json();
+
+          if (data.status === "success") {
+            showSuccess("Appointment updated successfully.");
+          } else {
+            showError(data.message);
+          }
+        });
+
+      function goBack() {
+        window.location.href = "admin_manage_appointments.html";
+      }
+    </script>
+
+    <script src="scripts/navbar.js"></script>
+  </body>
+</html>
